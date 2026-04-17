@@ -7,13 +7,10 @@ const fs = require('fs');
 const yaml = require('yaml');
 var https = require('https');
 
-const args = process.argv.slice(2);
-const addonSlug = args[0];
-
-const addonInfoFile = `${addonSlug}/addon_info.yaml`;
+const addonInfoFile = `./addon_info.yaml`;
 const info = yaml.parse(fs.readFileSync(addonInfoFile, 'utf8'));
 
-const configFile = `${addonSlug}/config.yaml`;
+const configFile = `./config.yaml`;
 const config = yaml.parse(fs.readFileSync(configFile, 'utf8'));
 
 const currentVersion = info.source.current_version;
@@ -29,7 +26,7 @@ if (!match) {
 const configVersionTemplate = info.config.version_template;
 let configVersion = normalizeString(match, configVersionTemplate);
 
-if (config.version.replace(/-v\d+$/, '') == configVersion && fs.existsSync(`${addonSlug}/Dockerfile`)) {
+if (config.version.replace(/-v\d+$/, '') == configVersion && fs.existsSync(`./Dockerfile`)) {
   info.config.patch += 1;
   configVersion += `-v${info.config.patch}`;
 } else {
@@ -41,7 +38,7 @@ config.version = configVersion;
 if(info.config?.image != null) config.image = info.config.image;
 
 if(info.changelog?.enabled??true) {
-  const changelogFile = `${addonSlug}/CHANGELOG.md`;
+  const changelogFile = `./CHANGELOG.md`;
   let changelog = fs.readFileSync(changelogFile, 'utf8');
 
   const changelogVersion = normalizeString(match, info.changelog.version_template);
@@ -107,7 +104,7 @@ function normalizeString(match, template) {
 
 function updateBuildConfig() {
 
-  const buildFile = `${addonSlug}/build.yaml`;
+  const buildFile = `./build.yaml`;
   const build = yaml.parse(fs.readFileSync(buildFile, 'utf8'));
 
   const buildVersion = info.build?.version_template != null ? normalizeString(match, info.build.version_template) : null;
@@ -119,14 +116,14 @@ function updateBuildConfig() {
   }
 
   try {
-    let dockerfile = fs.readFileSync(`${addonSlug}/Dockerfile`, 'utf8');
+    let dockerfile = fs.readFileSync(`./Dockerfile`, 'utf8');
     const fromRegex = /^ARG BUILD_FROM=.*$/m;
     const versionRegex = /^ARG BUILD_VERSION=.*$/m;
 
     dockerfile = dockerfile.replace(fromRegex, `ARG BUILD_FROM=${buildFromImage.replace("{{arch}}", "amd64").replace("{arch}", "amd64")}`);
     dockerfile = dockerfile.replace(versionRegex, `ARG BUILD_VERSION=${config.version}`);
 
-    fs.writeFileSync(`${addonSlug}/Dockerfile`, dockerfile, 'utf-8');
+    fs.writeFileSync(`./Dockerfile`, dockerfile, 'utf-8');
   } catch (err) {d
     console.error('❌ Error editing Dockerfile:', err);
   }

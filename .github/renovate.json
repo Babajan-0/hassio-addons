@@ -34,13 +34,19 @@
   ],
   "packageRules": [
     {
-      "matchFileNames": ["*/addon_info.yaml"],
+      "matchFileNames": [
+        "*/addon_info.yaml",
+        "*/Dockerfile"
+      ],
       "postUpgradeTasks": {
+        "installTools": {
+          "node": {},
+          "npm":{}
+        },
         "commands": [
-          "/usr/local/sbin/install-tool node latest",
-          "/usr/local/sbin/install-tool npm latest",
-          "node .github/scripts/addon-update.js {{packageFileDir}}"
+          "node .github/scripts/addon-update.js"
         ],
+        "workingDirTemplate": "{{{packageFileDir}}}",
         "fileFilters": [
           "*/config.yaml",
           "*/build.yaml",
@@ -48,7 +54,7 @@
           "*/addon_info.yaml",
           "*/Dockerfile"
         ],
-        "executionMode": "branch"
+        "executionMode": "update"
       }
     }
   ]
